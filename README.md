@@ -1,1 +1,24 @@
 # Mandelbrot
+
+An interactive C++17 Mandelbrot viewer for SFML 2.x.
+
+## Build and run
+
+Install a C++ compiler, GNU Make, pkg-config, and the SFML **2.x**
+development files. SFML 3 uses a different API and is not supported here.
+On an Ubuntu release packaging SFML 2 (for example, Ubuntu 24.04):
+
+```sh
+sudo apt install g++ make pkg-config libsfml-dev
+make
+./mandelbrot
+```
+
+Run from the checkout directory so the viewer can find its existing
+font file. Left click to center and zoom in, right click to center and
+zoom out, and press Escape to close.
+
+For a non-system SFML 2 installation, tell pkg-config where to find its
+metadata with `PKG_CONFIG_PATH`, or set both `SFML_CFLAGS` and `SFML_LIBS`.
+The Makefile accepts the usual `CXX`, `CPPFLAGS`, `CXXFLAGS`, `LDFLAGS`,
+and `LDLIBS` overrides. Use `make clean` to remove built files.

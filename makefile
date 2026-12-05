@@ -1,37 +1,22 @@
-# Compiler
-CXX = g++
+CXX ?= g++
+PKG_CONFIG ?= pkg-config
+TARGET ?= mandelbrot
 
-# Executable name
-TARGET = mandelbrot
+SFML_MODULES = sfml-graphics sfml-window sfml-system
+SFML_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags $(SFML_MODULES))
+SFML_LIBS ?= $(shell $(PKG_CONFIG) --libs $(SFML_MODULES))
 
-# Source files
 SRC = main.cpp ComplexPlane.cpp
-
-# Object files
 OBJ = $(SRC:.cpp=.o)
 
-# SFML settings — adjust if needed
-SFML_INCLUDE = -I"C:/SFML/include"
-SFML_LIB = -L"C:/SFML/lib"
-SFML_FLAGS = -lsfml-graphics -lsfml-window -lsfml-system -lsfml-audio
-
-# Compiler flags
-CXXFLAGS = -std=c++17 $(SFML_INCLUDE)
-LDFLAGS = $(SFML_LIB) $(SFML_FLAGS)
-
-# Default rule
+.PHONY: all clean
 all: $(TARGET)
 
-# Build executable
 $(TARGET): $(OBJ)
-	$(CXX) -o $(TARGET) $(OBJ) $(LDFLAGS)
+	$(CXX) $(LDFLAGS) -o $@ $^ $(SFML_LIBS) $(LDLIBS)
 
-# Compile .cpp → .o
 %.o: %.cpp ComplexPlane.h
-	$(CXX) $(CXXFLAGS) -c $<
+	$(CXX) $(CPPFLAGS) $(SFML_CFLAGS) $(CXXFLAGS) -std=c++17 -c $< -o $@
 
-# Clean object files + executable
 clean:
-	del /Q $(OBJ) $(TARGET).exe 2>nul || true
-
-.PHONY: all clean
+	$(RM) $(OBJ) $(TARGET) $(TARGET).exe
