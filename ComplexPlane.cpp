@@ -1,18 +1,17 @@
 #include "ComplexPlane.h"
+#include "FractalMath.h"
 
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <cmath>
-#include <complex>
 #include <sstream>
 
 
 ComplexPlane::ComplexPlane(int pixelWidth, int pixelHeight) {
     
     m_pixel_size = {pixelWidth, pixelHeight};
-    m_aspectRatio = (float)pixelWidth / pixelHeight;
     m_plane_center = {0, 0};
-    m_plane_size = {BASE_WIDTH, BASE_HEIGHT * m_aspectRatio};
     m_zoomCount = 0;
+    updatePlaneSize();
     m_state = State::Calculating;
     m_vArray.setPrimitiveType(Points);
     m_vArray.resize(pixelWidth * pixelHeight);
@@ -30,7 +29,7 @@ void ComplexPlane::updateRender() {
             for (int j = 0; j < m_pixel_size.x; j++) {
                 m_vArray[j + i * m_pixel_size.x].position = { (float)j,(float)i };
                 Vector2f curr_pixel = mapPixelToCoords(Vector2i(j, i));
-                std::size_t num_iterations = countIterations(curr_pixel);
+                std::size_t num_iterations = fractal::escapeIterations({curr_pixel.x, curr_pixel.y}, MAX_ITER);
                 Uint8 r, g, b;
                 iterationsToRGB(num_iterations, r, g, b);
                 m_vArray[j + i * m_pixel_size.x].color = Color(r, g, b);
@@ -43,18 +42,14 @@ void ComplexPlane::updateRender() {
 void ComplexPlane::zoomIn() {
 
     m_zoomCount++;
-    double x = BASE_WIDTH * (std::pow(BASE_ZOOM, m_zoomCount));
-    double y = BASE_HEIGHT * m_aspectRatio * (std::pow(BASE_ZOOM, m_zoomCount));
-    m_plane_size = Vector2f(x, y);
+    updatePlaneSize();
     m_state = State::Calculating;
 
 }
 void ComplexPlane::zoomOut() {
 
     m_zoomCount -= 1;
-    double x = BASE_WIDTH * (std::pow(BASE_ZOOM, m_zoomCount));
-    double y = BASE_HEIGHT * m_aspectRatio * (std::pow(BASE_ZOOM, m_zoomCount));
-    m_plane_size = Vector2f(x, y);
+    updatePlaneSize();
     m_state = State::Calculating;
 
 }
@@ -74,19 +69,10 @@ void ComplexPlane::loadText(Text& text) {
     ss << "Right-click to Zoom out" << '\n';
     text.setString(ss.str());
 }
-std::size_t ComplexPlane::countIterations(Vector2f coord) {
-    std::complex<float> c(coord.x, coord.y);
-    std::complex<float> z(0, 0);
-
-    std::size_t iter = 0;
-
-    while (std::abs(z) <= 2.0f && iter < MAX_ITER)
-    {
-        z = z * z + c;
-        iter++;
-    }
-
-    return iter;
+void ComplexPlane::updatePlaneSize() {
+    const auto width = static_cast<float>(BASE_WIDTH * std::pow(BASE_ZOOM, m_zoomCount));
+    const auto extent = fractal::planeSize(width, m_pixel_size.x, m_pixel_size.y);
+    m_plane_size = {extent.x, extent.y};
 }
 void ComplexPlane::iterationsToRGB(std::size_t count, Uint8& r, Uint8& g, Uint8& b) {
     if (count >= MAX_ITER) 
@@ -124,11 +110,9 @@ void ComplexPlane::iterationsToRGB(std::size_t count, Uint8& r, Uint8& g, Uint8&
     }
 }
 Vector2f ComplexPlane::mapPixelToCoords(Vector2i mousePixel) {
-    float left = m_plane_center.x - m_plane_size.x / 2.f;
-    float top  = m_plane_center.y - m_plane_size.y / 2.f;
-
-    float x = ((float)mousePixel.x / m_pixel_size.x) * m_plane_size.x + left;
-    float y = ((float)(m_pixel_size.y - mousePixel.y) / m_pixel_size.y) * m_plane_size.y + top;
-
-    return Vector2f(x, y);
+    const auto point = fractal::pixelToComplex(mousePixel.x, mousePixel.y,
+                                               m_pixel_size.x, m_pixel_size.y,
+                                               {m_plane_center.x, m_plane_center.y},
+                                               {m_plane_size.x, m_plane_size.y});
+    return {point.x, point.y};
 }
