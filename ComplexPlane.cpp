@@ -1,5 +1,10 @@
 #include "ComplexPlane.h"
 
+#include <SFML/Graphics/RenderTarget.hpp>
+#include <cmath>
+#include <complex>
+#include <sstream>
+
 
 ComplexPlane::ComplexPlane(int pixelWidth, int pixelHeight) {
     
@@ -8,8 +13,8 @@ ComplexPlane::ComplexPlane(int pixelWidth, int pixelHeight) {
     m_plane_center = {0, 0};
     m_plane_size = {BASE_WIDTH, BASE_HEIGHT * m_aspectRatio};
     m_zoomCount = 0;
-    m_State = State::CALCULATING;
-    m_vArray.setPrimitieType(Points);
+    m_state = State::Calculating;
+    m_vArray.setPrimitiveType(Points);
     m_vArray.resize(pixelWidth * pixelHeight);
 
 }
@@ -20,12 +25,12 @@ void ComplexPlane::draw(RenderTarget& target, RenderStates states) const {
 }
 void ComplexPlane::updateRender() {
 
-    if (m_State == State::Calculating) {
+    if (m_state == State::Calculating) {
         for (int i = 0; i < m_pixel_size.y; i++) {
             for (int j = 0; j < m_pixel_size.x; j++) {
                 m_vArray[j + i * m_pixel_size.x].position = { (float)j,(float)i };
-                Vector2f curr_pixel = mapPixelToCoords(Vector2f(j, i));
-                size_t num_iterations = countIterations(curr_pixel);
+                Vector2f curr_pixel = mapPixelToCoords(Vector2i(j, i));
+                std::size_t num_iterations = countIterations(curr_pixel);
                 Uint8 r, g, b;
                 iterationsToRGB(num_iterations, r, g, b);
                 m_vArray[j + i * m_pixel_size.x].color = Color(r, g, b);
@@ -38,44 +43,44 @@ void ComplexPlane::updateRender() {
 void ComplexPlane::zoomIn() {
 
     m_zoomCount++;
-    double x = BASE_WIDTH * (pow(BASE_ZOOM, m_zoomCount));
-    double y = BASE_HEIGHT * m_aspectRatio * (pow(BASE_ZOOM, m_zoomCount));
+    double x = BASE_WIDTH * (std::pow(BASE_ZOOM, m_zoomCount));
+    double y = BASE_HEIGHT * m_aspectRatio * (std::pow(BASE_ZOOM, m_zoomCount));
     m_plane_size = Vector2f(x, y);
-    m_state = State::CALCULATING;
+    m_state = State::Calculating;
 
 }
 void ComplexPlane::zoomOut() {
 
     m_zoomCount -= 1;
-    double x = BASE_WIDTH * (pow(BASE_ZOOM, m_zoomCount));
-    double y = BASE_HEIGHT * m_aspectRatio * (pow(BASE_ZOOM, m_zoomCount));
+    double x = BASE_WIDTH * (std::pow(BASE_ZOOM, m_zoomCount));
+    double y = BASE_HEIGHT * m_aspectRatio * (std::pow(BASE_ZOOM, m_zoomCount));
     m_plane_size = Vector2f(x, y);
-    m_state = State::CALCULATING;
+    m_state = State::Calculating;
 
 }
 void ComplexPlane::setCenter(Vector2i mousePixel) {
     m_plane_center = mapPixelToCoords(mousePixel);
-    m_state = State::CALCULATING;
+    m_state = State::Calculating;
 }
-void ComplexPlane::setMouseLocation(Vector2i mousPixel) {
-     m_mouseLocation = mapPixelToCoords(pixel);
+void ComplexPlane::setMouseLocation(Vector2i mousePixel) {
+     m_mouseLocation = mapPixelToCoords(mousePixel);
 }
 void ComplexPlane::loadText(Text& text) {
-    stringstream ss;
-    ss << "Mandelbrot Set" << endl;
-    ss << "Center: (" << m_plane_center.x << ", " << m_plane_center.y << ")" << endl;
-    ss << "Cursor: (" << m_mouseLocation.x << ", " << m_mouseLocation.y << ")" << endl;
-    ss << "Left-click to Zoom in" << endl;
-    ss << "Right-click to Zoom out" << endl;
+    std::ostringstream ss;
+    ss << "Mandelbrot Set" << '\n';
+    ss << "Center: (" << m_plane_center.x << ", " << m_plane_center.y << ")" << '\n';
+    ss << "Cursor: (" << m_mouseLocation.x << ", " << m_mouseLocation.y << ")" << '\n';
+    ss << "Left-click to Zoom in" << '\n';
+    ss << "Right-click to Zoom out" << '\n';
     text.setString(ss.str());
 }
-size_t ComplexPlane::countIterations(Vector2f coord) {
-    complex<float> c(coord.x, coord.y);
-    complex<float> z(0, 0);
+std::size_t ComplexPlane::countIterations(Vector2f coord) {
+    std::complex<float> c(coord.x, coord.y);
+    std::complex<float> z(0, 0);
 
-    int iter = 0;
+    std::size_t iter = 0;
 
-    while (abs(z) <= 2.0f && iter < MAX_ITER)
+    while (std::abs(z) <= 2.0f && iter < MAX_ITER)
     {
         z = z * z + c;
         iter++;
@@ -83,7 +88,7 @@ size_t ComplexPlane::countIterations(Vector2f coord) {
 
     return iter;
 }
-void ComplexPlane::iterationsToRGB(size_t count, Uint8& r, Uint8& g, Uint8& b) {
+void ComplexPlane::iterationsToRGB(std::size_t count, Uint8& r, Uint8& g, Uint8& b) {
     if (count >= MAX_ITER) 
     { 
         r = g = b = 0; 
