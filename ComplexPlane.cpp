@@ -6,17 +6,22 @@
 #include <sstream>
 
 
-ComplexPlane::ComplexPlane(int pixelWidth, int pixelHeight) {
-    
+ComplexPlane::ComplexPlane(int pixelWidth, int pixelHeight)
+    : m_state(State::Calculating), m_plane_center{0, 0}, m_zoomCount(0) {
+    m_vArray.setPrimitiveType(Points);
+    resize(pixelWidth, pixelHeight);
+}
+
+void ComplexPlane::resize(int pixelWidth, int pixelHeight) {
+    if (pixelWidth <= 0 || pixelHeight <= 0) {
+        return;
+    }
     m_pixel_size = {pixelWidth, pixelHeight};
-    m_plane_center = {0, 0};
-    m_zoomCount = 0;
+    m_vArray.resize(static_cast<std::size_t>(pixelWidth) * pixelHeight);
     updatePlaneSize();
     m_state = State::Calculating;
-    m_vArray.setPrimitiveType(Points);
-    m_vArray.resize(pixelWidth * pixelHeight);
-
 }
+
 void ComplexPlane::draw(RenderTarget& target, RenderStates states) const {
 
     target.draw(m_vArray, states);
@@ -27,12 +32,13 @@ void ComplexPlane::updateRender() {
     if (m_state == State::Calculating) {
         for (int i = 0; i < m_pixel_size.y; i++) {
             for (int j = 0; j < m_pixel_size.x; j++) {
-                m_vArray[j + i * m_pixel_size.x].position = { (float)j,(float)i };
+                auto& vertex = m_vArray[static_cast<std::size_t>(i) * m_pixel_size.x + j];
+                vertex.position = { (float)j,(float)i };
                 Vector2f curr_pixel = mapPixelToCoords(Vector2i(j, i));
                 std::size_t num_iterations = fractal::escapeIterations({curr_pixel.x, curr_pixel.y}, MAX_ITER);
                 Uint8 r, g, b;
                 iterationsToRGB(num_iterations, r, g, b);
-                m_vArray[j + i * m_pixel_size.x].color = Color(r, g, b);
+                vertex.color = Color(r, g, b);
             }
         }
         m_state = State::Displaying;
