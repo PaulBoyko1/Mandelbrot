@@ -1,0 +1,28 @@
+name: Mandelbrot checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install SFML 2 and virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ make pkg-config libsfml-dev xvfb xauth
+          pkg-config --modversion sfml-graphics
+      - name: Build viewer and check fractal math
+        run: make -j2 all check CXXFLAGS='-Wall -Wextra -pedantic -Werror'
+      - name: Check rendered pixels on a virtual display
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: xvfb-run -a make check-render CXXFLAGS='-Wall -Wextra -pedantic -Werror'
