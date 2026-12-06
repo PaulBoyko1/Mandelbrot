@@ -44,6 +44,13 @@ int main() {
                 window.close();
             }
 
+            if (event.type == Event::Resized && event.size.width > 0 && event.size.height > 0)
+            {
+                plane.resize(static_cast<int>(event.size.width), static_cast<int>(event.size.height));
+                window.setView(View(FloatRect(0.f, 0.f, static_cast<float>(event.size.width),
+                                              static_cast<float>(event.size.height))));
+            }
+
             if (event.type == Event::MouseButtonPressed)
             {
                 Vector2i pixel(event.mouseButton.x, event.mouseButton.y);

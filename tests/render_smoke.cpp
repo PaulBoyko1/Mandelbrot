@@ -41,4 +41,19 @@ int main() {
         std::cerr << "The zoomed frame did not update after recentering.\n";
         return EXIT_FAILURE;
     }
+
+    constexpr int smallWidth = 44;
+    constexpr int tallHeight = 104;
+    if (!target.create(smallWidth, tallHeight)) {
+        std::cerr << "Unable to recreate the SFML render texture.\n";
+        return EXIT_FAILURE;
+    }
+    plane.resize(smallWidth, tallHeight);
+    plane.resize(0, 0);
+    const auto resized = render(target, plane);
+    if (resized.getPixel(smallWidth / 2, tallHeight / 2) != outside ||
+        resized.getPixel(0, tallHeight - 1) == sf::Color::Red) {
+        std::cerr << "The resized scene should retain its center and fill the new viewport.\n";
+        return EXIT_FAILURE;
+    }
 }
