@@ -23,6 +23,13 @@ metadata with `PKG_CONFIG_PATH`, or set both `SFML_CFLAGS` and `SFML_LIBS`.
 The Makefile accepts the usual `CXX`, `CPPFLAGS`, `CXXFLAGS`, `LDFLAGS`,
 and `LDLIBS` overrides. Use `make clean` to remove built files.
 
+## Save a sample image
+
+Run `./mandelbrot --snapshot mandelbrot.png` to write a 320×200 PNG of the
+initial view without opening a viewer window or loading a font. SFML
+still needs a graphics display; on headless Linux, use
+`xvfb-run -a ./mandelbrot --snapshot mandelbrot.png`.
+
 ## Tests
 
 Run `make check` for the fractal math tests; they do not require SFML or
