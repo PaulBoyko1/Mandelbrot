@@ -80,6 +80,20 @@ int main(int argc, char* argv[]) {
             if (event.type == Event::Closed)
             {
                 window.close();
+                break;
+            }
+
+            if (event.type == Event::KeyPressed)
+            {
+                if (event.key.code == Keyboard::Escape) {
+                    window.close();
+                    break;
+                }
+                if (event.key.code == Keyboard::R) {
+                    plane.resetView();
+                    const auto cursor = Mouse::getPosition(window);
+                    plane.setMouseLocation(cursor);
+                }
             }
 
             if (event.type == Event::Resized && event.size.width > 0 && event.size.height > 0)
@@ -111,9 +125,8 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        // Escape key closes app
-        if (Keyboard::isKeyPressed(Keyboard::Escape)) {
-            window.close();
+        if (!window.isOpen()) {
+            break;
         }
 
         // ============================

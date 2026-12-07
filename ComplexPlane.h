@@ -22,6 +22,7 @@ public:
     void resize(int pixelWidth, int pixelHeight);
     void zoomIn();
     void zoomOut();
+    void resetView();
     void setCenter(Vector2i mousePixel);
     void setMouseLocation(Vector2i mousePixel);
     void loadText(Text& text);

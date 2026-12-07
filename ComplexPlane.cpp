@@ -59,6 +59,13 @@ void ComplexPlane::zoomOut() {
     m_state = State::Calculating;
 
 }
+void ComplexPlane::resetView() {
+    m_plane_center = {0, 0};
+    m_zoomCount = 0;
+    updatePlaneSize();
+    m_state = State::Calculating;
+}
+
 void ComplexPlane::setCenter(Vector2i mousePixel) {
     m_plane_center = mapPixelToCoords(mousePixel);
     m_state = State::Calculating;
@@ -73,6 +80,7 @@ void ComplexPlane::loadText(Text& text) {
     ss << "Cursor: (" << m_mouseLocation.x << ", " << m_mouseLocation.y << ")" << '\n';
     ss << "Left-click to Zoom in" << '\n';
     ss << "Right-click to Zoom out" << '\n';
+    ss << "R to reset the view" << '\n';
     text.setString(ss.str());
 }
 void ComplexPlane::updatePlaneSize() {
