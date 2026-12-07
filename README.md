@@ -15,8 +15,12 @@ make
 ```
 
 Run from the checkout directory so the viewer can find its existing
-font file. Left click to center and zoom in, right click to center and
-zoom out, and press Escape to close.
+font file.
+
+- **Left click:** Recenter and zoom in.
+- **Right click:** Recenter and zoom out.
+- **R:** Reset the view to its starting center and zoom.
+- **Escape:** Close the viewer.
 
 For a non-system SFML 2 installation, tell pkg-config where to find its
 metadata with `PKG_CONFIG_PATH`, or set both `SFML_CFLAGS` and `SFML_LIBS`.

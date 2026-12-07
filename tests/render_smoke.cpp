@@ -42,6 +42,19 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    plane.resetView();
+    const auto reset = render(target, plane);
+    for (unsigned y = 0; y < height; ++y) {
+        for (unsigned x = 0; x < width; ++x) {
+            if (reset.getPixel(x, y) != first.getPixel(x, y)) {
+                std::cerr << "Reset did not restore the initial rendered frame.\n";
+                return EXIT_FAILURE;
+            }
+        }
+    }
+    plane.setCenter({0, 0});
+    plane.zoomIn();
+
     constexpr int smallWidth = 44;
     constexpr int tallHeight = 104;
     sf::RenderTexture portrait;
