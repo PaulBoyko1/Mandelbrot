@@ -43,3 +43,40 @@ jobs:
           assert data[12:16] == b"IHDR"
           assert struct.unpack(">II", data[16:24]) == (320, 200)
           PY
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Download and verify SFML 2.6.2 for MSVC x64
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'sfml-vc17.zip'
+          Invoke-WebRequest 'https://github.com/SFML/SFML/releases/download/2.6.2/SFML-2.6.2-windows-vc17-64-bit.zip' -OutFile $archive -MaximumRetryCount 2 -TimeoutSec 40
+          if ((Get-FileHash -Algorithm SHA256 $archive).Hash -ne 'f5995724604d74d06efe89544315d11ac2d3c2d348854c6be55a7a11fb7ecad8') {
+            throw 'SFML archive checksum mismatch.'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP
+          "SFML_ROOT=$(Join-Path $env:RUNNER_TEMP 'SFML-2.6.2')" >> $env:GITHUB_ENV
+          $vswhere = Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'No Visual Studio C++ tools installation found.' }
+          "VS_DEV_CMD=$(Join-Path $vs 'Common7\Tools\VsDevCmd.bat')" >> $env:GITHUB_ENV
+      - name: Build viewer and math test with native MSVC
+        shell: cmd
+        run: |
+          call "%VS_DEV_CMD%" -arch=x64 -host_arch=x64
+          if errorlevel 1 exit /b 1
+          pwsh -NoProfile -File tools\build-windows.ps1 -SfmlRoot "%SFML_ROOT%"
+      - name: Run Windows math tests and verify the viewer loads
+        shell: pwsh
+        run: |
+          .\build-windows\fractal-math-test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $help = & .\build-windows\mandelbrot.exe --help
+          if ($LASTEXITCODE -ne 0 -or $help -notmatch '^Usage: mandelbrot') {
+            throw 'The Windows viewer failed its startup check.'
+          }
