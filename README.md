@@ -14,6 +14,22 @@ make
 ./mandelbrot
 ```
 
+### Windows (Visual Studio 2022, x64)
+
+Install Visual Studio 2022 with the Desktop development with C++ workload
+and extract the [Visual C++ 17 (2022), 64-bit SFML 2.6.2 package](https://www.sfml-dev.org/download/sfml/2.6.2/).
+From an x64 Visual Studio Developer PowerShell in the checkout, run:
+
+~~~powershell
+.\tools\build-windows.ps1 -SfmlRoot 'C:\path\to\SFML-2.6.2'
+.\build-windows\fractal-math-test.exe
+.\build-windows\mandelbrot.exe
+~~~
+
+The build script copies the SFML runtime DLLs beside the executable. The
+Windows CI job builds both executables, runs the math test and verifies
+that the viewer loads with its help flag. Graphical rendering is tested on Linux.
+
 Run from the checkout directory so the viewer can find its existing
 font file.
 
