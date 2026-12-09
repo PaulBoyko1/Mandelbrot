@@ -27,8 +27,9 @@ From an x64 Visual Studio Developer PowerShell in the checkout, run:
 ~~~
 
 The build script copies the SFML runtime DLLs beside the executable. The
-Windows CI job builds both executables, runs the math test and verifies
-that the viewer loads with its help flag. Graphical rendering is tested on Linux.
+Windows CI job builds both executables, runs the math test, and verifies
+rendered pixels from a snapshot. Linux CI additionally exercises zoom,
+reset and resize using an offscreen display.
 
 Run from the checkout directory so the viewer can find its existing
 font file.
@@ -46,7 +47,8 @@ and `LDLIBS` overrides. Use `make clean` to remove built files.
 ## Save a sample image
 
 Run `./mandelbrot --snapshot mandelbrot.png` to write a 320×200 PNG of the
-initial view without opening a viewer window or loading a font. SFML
+initial view without opening a viewer window or loading a font. On
+Windows, use `.\build-windows\mandelbrot.exe --snapshot mandelbrot.png`. SFML
 still needs a graphics display; on headless Linux, use
 `xvfb-run -a ./mandelbrot --snapshot mandelbrot.png`.
 
