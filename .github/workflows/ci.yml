@@ -80,3 +80,25 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $help -notmatch '^Usage: mandelbrot') {
             throw 'The Windows viewer failed its startup check.'
           }
+      - name: Save a Windows snapshot and verify rendered pixels
+        shell: powershell
+        run: |
+          $snapshot = Join-Path $env:RUNNER_TEMP 'mandelbrot-windows.png'
+          .\build-windows\mandelbrot.exe --snapshot $snapshot
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Add-Type -AssemblyName System.Drawing
+          $image = [System.Drawing.Bitmap]::new($snapshot)
+          try {
+            if ($image.Width -ne 320 -or $image.Height -ne 200) {
+              throw 'Expected a 320-by-200 snapshot.'
+            }
+            $interior = [System.Drawing.Color]::Black.ToArgb()
+            $escaped = [System.Drawing.Color]::FromArgb(255, 128, 0, 128).ToArgb()
+            if ($image.GetPixel(160, 100).ToArgb() -ne $interior -or $image.GetPixel(4, 4).ToArgb() -ne $escaped) {
+              throw 'The snapshot did not contain the expected interior and escaped pixels.'
+            }
+          }
+          finally {
+            $image.Dispose()
+          }
