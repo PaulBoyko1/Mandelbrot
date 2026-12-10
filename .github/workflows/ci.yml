@@ -102,3 +102,6 @@ jobs:
           finally {
             $image.Dispose()
           }
+      - name: Exercise Escape and title-bar close on a real Windows viewer window
+        shell: pwsh
+        run: .\tests\windows_window_smoke.ps1 -Viewer .\build-windows\mandelbrot.exe
